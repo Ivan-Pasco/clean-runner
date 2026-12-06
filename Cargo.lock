@@ -1000,7 +1000,7 @@ dependencies = [
 [[package]]
 name = "host-bridge"
 version = "1.0.0"
-source = "git+https://github.com/Ivan-Pasco/clean-server-old.git?rev=c2ea999e551e315b6bc7249a42bb3a14ac1eff90#c2ea999e551e315b6bc7249a42bb3a14ac1eff90"
+source = "git+https://github.com/Ivan-Pasco/clean-server-old.git?rev=a45cd1c21cd783888115ef8836d874986d2d2411#a45cd1c21cd783888115ef8836d874986d2d2411"
 dependencies = [
  "aes-gcm",
  "anyhow",
