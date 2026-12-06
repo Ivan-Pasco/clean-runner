@@ -1,6 +1,6 @@
 //! End-to-end runs of compiled Clean programs through the clean-runner
 //! binary. Each `tests/programs/<name>.wasm` is compiled from the `.cln`
-//! next to it (`cln compile <name>.cln -o <name>.wasm`, compiler 0.33.198);
+//! next to it (`cln compile <name>.cln -o <name>.wasm`, compiler 0.33.200);
 //! the expected output is what clean-server prints for the same program.
 
 use std::io::Write;
@@ -94,5 +94,38 @@ fn input_halts_at_end_of_input() {
         stderr(&output).contains("end of input"),
         "stderr: {}",
         stderr(&output)
+    );
+}
+
+#[test]
+fn http_failure_is_handled_by_on_error_and_a_failed_task_is_logged() {
+    let output = run("http_failure", "");
+    assert!(output.status.success(), "stderr: {}", stderr(&output));
+    assert_eq!(stdout(&output), "no response\nstarted\n");
+    assert!(
+        stderr(&output).contains("[ERROR] background task 'failing' failed:"),
+        "stderr: {}",
+        stderr(&output)
+    );
+}
+
+#[test]
+fn program_using_every_layer2_category_runs() {
+    let output = run("layer2", "Ada\n41\n1.25\nyes\n");
+    assert!(output.status.success(), "stderr: {}", stderr(&output));
+    assert_eq!(
+        stdout(&output),
+        "Name? console Ada\n\
+         Age? 42\n\
+         Ratio? 2.5\n\
+         Ok? true\n\
+         4\n0\n8\ntrue\n\
+         ABC\na+b\n1\n\
+         [1,2,3,4]\n[1,2,3,4]\n{\"a\":1}\n\
+         hello world\ntrue\n\
+         64\n8\ntrue\ntrue\n\
+         true\ntrue\n\
+         no response\na%20b\npost failed\n\
+         true\n42\ndone\ntask bg\n"
     );
 }

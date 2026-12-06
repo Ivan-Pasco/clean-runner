@@ -1,0 +1,52 @@
+start:
+	string name = input("Name? ")
+	print("console " + name)
+	integer age = input.integer("Age? ")
+	print(age + 1)
+	number ratio = input.number("Ratio? ")
+	print(ratio * 2.0)
+	print(input.yesNo("Ok? "))
+	print(math.sqrt(16.0))
+	print(math.sin(0.0))
+	print(math.pow(2.0, 3.0))
+	print(math.random() < 1.0)
+	print(string.toUpperCase("abc"))
+	print(string.replace("a-b", "-", "+"))
+	print("x".length())
+	list<integer> nums = list.range(1, 4)
+	print(nums)
+	print(json.encode(nums))
+	any data = json.textToData("{\"a\":1}") onError none
+	print(json.dataToText(data))
+	string path = "/tmp/clean-runner-layer2.txt"
+	file.write(path, "hello")
+	file.append(path, " world")
+	print(file.read(path))
+	print(file.exists(path))
+	file.delete(path)
+	print(crypto.sha256("abc").length())
+	print(crypto.randomHex(4).length())
+	string hash = crypto.hashPassword("pw")
+	print(crypto.verifyPassword("pw", hash))
+	string token = jwt.sign("{\"sub\":\"1\"}", "secret", "HS256")
+	print(token.length() > 0)
+	print(env.get("CLEAN_RUNNER_UNSET_VAR") == "")
+	print(time.now() > 0)
+	string body = http.get("http://127.0.0.1:1/") onError "no response"
+	print(body)
+	print(http.encodeUrl("a b"))
+	string posted = http.postJson("http://127.0.0.1:1/", "{}") onError "post failed"
+	print(posted)
+	string rows = db.query("SELECT 1", "[]") onError "no database"
+	print(rows.length() >= 0)
+	background note("bg")
+	later value = start compute(2)
+	print(value)
+	print("done")
+
+functions:
+	void note(string m)
+		print("task " + m)
+
+	integer compute(integer n)
+		return n * 21

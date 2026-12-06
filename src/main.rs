@@ -1,6 +1,6 @@
 #![allow(clippy::uninlined_format_args)]
 
-mod runner;
+use clean_runner::runner;
 
 use std::env;
 use std::process;

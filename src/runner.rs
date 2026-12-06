@@ -34,9 +34,7 @@ pub fn run(wasm_path: &str) -> Result<(), Box<dyn std::error::Error>> {
     let engine = Engine::default();
     let module = Module::new(&engine, &wasm_bytes)?;
 
-    let mut linker: Linker<WasmState> = Linker::new(&engine);
-    register_all_functions(&mut linker)
-        .map_err(|e| format!("Failed to register host bridge functions: {e}"))?;
+    let linker = host_linker(&engine)?;
 
     let mut state = WasmState::new();
     state.stdin_input = true;
@@ -84,6 +82,33 @@ pub fn run(wasm_path: &str) -> Result<(), Box<dyn std::error::Error>> {
             .into())
         }
     }
+}
+
+/// The linker holding every host function the runner provides: all of
+/// host-bridge's portable (Layer 2) functions.
+pub fn host_linker(engine: &Engine) -> Result<Linker<WasmState>, Box<dyn std::error::Error>> {
+    let mut linker: Linker<WasmState> = Linker::new(engine);
+    register_all_functions(&mut linker)
+        .map_err(|e| format!("Failed to register host bridge functions: {e}"))?;
+    Ok(linker)
+}
+
+/// The imports of a compiled module that the runner does not provide, as
+/// `module::name`. A module with any of them fails to instantiate.
+pub fn missing_imports(wasm_bytes: &[u8]) -> Result<Vec<String>, Box<dyn std::error::Error>> {
+    let engine = Engine::default();
+    let module = Module::new(&engine, wasm_bytes)?;
+    let linker = host_linker(&engine)?;
+    let mut store = Store::new(&engine, WasmState::new());
+    Ok(module
+        .imports()
+        .filter(|import| {
+            linker
+                .get(&mut store, import.module(), import.name())
+                .is_none()
+        })
+        .map(|import| format!("{}::{}", import.module(), import.name()))
+        .collect())
 }
 
 /// Connect the database bridge to `DATABASE_URL` when it is set, with the

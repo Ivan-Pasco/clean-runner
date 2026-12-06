@@ -1,0 +1,10 @@
+start:
+	string body = http.get("http://127.0.0.1:1/nothing") onError "no response"
+	print(body)
+	background failing()
+	print("started")
+
+functions:
+	void failing()
+		string r = http.get("http://127.0.0.1:1/x")
+		print("unreachable " + r)
