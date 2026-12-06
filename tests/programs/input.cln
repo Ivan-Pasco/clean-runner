@@ -7,3 +7,7 @@ start:
 	print(x * 2.0)
 	boolean ok = input.yesNo("Ok? ")
 	print(ok)
+	integer r = input.range("Pick? ", 3000000000, 3000000005)
+	print(r)
+	integer big = input.integer("Big? ")
+	print(big)

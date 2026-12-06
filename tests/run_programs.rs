@@ -1,6 +1,6 @@
 //! End-to-end runs of compiled Clean programs through the clean-runner
 //! binary. Each `tests/programs/<name>.wasm` is compiled from the `.cln`
-//! next to it (`cln compile <name>.cln -o <name>.wasm`, compiler 0.33.203);
+//! next to it (`cln compile <name>.cln -o <name>.wasm`, compiler 0.33.206);
 //! the expected output is what clean-server prints for the same program.
 
 use std::io::Write;
@@ -72,8 +72,13 @@ fn background_runs_after_start_and_later_runs_when_read() {
 
 #[test]
 fn input_reads_piped_lines_and_reprompts_on_invalid_values() {
-    let output = run("input", "Ada\n12abc\n41\n1.25\nmaybe\nyes\n");
+    let output = run(
+        "input",
+        "Ada\n12abc\n41\n1.25\nmaybe\nyes\n7\n3000000002\n5000000000\n",
+    );
     assert!(output.status.success(), "stderr: {}", stderr(&output));
+    // input.range and input.integer take and return integers (i64,
+    // decision 2.9): values past 2^31 are kept whole.
     assert_eq!(
         stdout(&output),
         "Name? Hello Ada\n\
@@ -81,7 +86,10 @@ fn input_reads_piped_lines_and_reprompts_on_invalid_values() {
          Age? 42\n\
          X? 2.5\n\
          Ok? Please answer yes or no.\n\
-         Ok? true\n"
+         Ok? true\n\
+         Pick? Please enter a whole number from 3000000000 to 3000000005.\n\
+         Pick? 3000000002\n\
+         Big? 5000000000\n"
     );
 }
 
