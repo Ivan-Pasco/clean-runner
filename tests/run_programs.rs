@@ -1,6 +1,6 @@
 //! End-to-end runs of compiled Clean programs through the clean-runner
 //! binary. Each `tests/programs/<name>.wasm` is compiled from the `.cln`
-//! next to it (`cln compile <name>.cln -o <name>.wasm`, compiler 0.33.200);
+//! next to it (`cln compile <name>.cln -o <name>.wasm`, compiler 0.33.203);
 //! the expected output is what clean-server prints for the same program.
 
 use std::io::Write;
@@ -128,4 +128,14 @@ fn program_using_every_layer2_category_runs() {
          no response\na%20b\npost failed\n\
          true\n42\ndone\ntask bg\n"
     );
+}
+
+#[test]
+fn integers_are_64_bit_and_json_integers_stay_exact() {
+    // Plain `integer` is 64-bit (convergence decision 2.9); the host bridge
+    // passes `integer` slots as i64 and decodes every i64 JSON integer
+    // exactly (2^53 + 1 included).
+    let output = run("integers64", "");
+    assert!(output.status.success(), "stderr: {}", stderr(&output));
+    assert_eq!(stdout(&output), "1733400000000\n1733486400000\n1099511627776\n1125899906842624\n9223372036854775807\n-9223372036854775808\ntrue\ntrue\n1733400000\n0\nts=1733400000000\nts=1733400000000\n9007199254740993\n1\ntrue\n1099511627776\n2500000000000\n9007199254740993\ntrue\n{\"id\":9007199254740993,\"items\":[5000000000,-5000000000,1]}\n[5000000000,1,-9000000000,9223372036854775807]\ntrue\n4\n3000000001\ntrue\n8000000000\n2000000100\n100\n-2\n9223372036854775807\n1733400000000\n1099511627776\n18000000000\n");
 }

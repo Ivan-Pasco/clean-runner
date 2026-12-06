@@ -1,0 +1,57 @@
+start:
+	integer ms = 1733400000000
+	print(ms)
+	print(ms + 86400000)
+	integer p40 = 1099511627776
+	print(p40)
+	print(p40 * 1024)
+	integer max = 9223372036854775807
+	integer min = -9223372036854775807 - 1
+	print(max)
+	print(min)
+	print(max > p40)
+	print(min < 0)
+	print(ms / 1000)
+	print(ms % 1000)
+	print("ts={ms}")
+	print("ts=" + ms.toString())
+	integer parsed = "9007199254740993".toInteger()
+	print(parsed)
+	print(parsed - 9007199254740992)
+	integer fromMax = "9223372036854775807".toInteger()
+	print(fromMax == max)
+	number asNumber = p40.toNumber()
+	print(asNumber)
+	integer back = (2.5 * 1000000000000.0).toInteger()
+	print(back)
+	any boxed = json.textToData("{\"id\": 9007199254740993, \"items\": [5000000000, -5000000000, 1]}")
+	integer id = boxed.id
+	print(id)
+	print(id == 9007199254740993)
+	print(json.dataToText(boxed))
+	list<integer> big = [5000000000, 1, -9000000000]
+	big.add(max)
+	print(big)
+	print(big[3] == max)
+	print(big.length())
+	pairs<string, integer> counts = {"a": 3000000000}
+	counts["b"] = min
+	print(counts["a"] + 1)
+	print(counts["b"] == min)
+	integer:32 small = 2000000000
+	integer widened = small
+	print(widened * 4)
+	integer:8 byte = 100
+	integer sum = byte + small
+	print(sum)
+	integer:16 narrowed = sum - 2000000000 onError -1
+	print(narrowed)
+	integer:16 tooBig = sum onError -2
+	print(tooBig)
+	print(math.abs(min + 1))
+	print(math.max(p40, ms))
+	print(math.min(p40, ms))
+	integer total = 0
+	iterate i in 1 to 3
+		total = total + i * 3000000000
+	print(total)
