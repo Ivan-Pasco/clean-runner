@@ -25,7 +25,7 @@ start:
 	integer back = (2.5 * 1000000000000.0).toInteger()
 	print(back)
 	any boxed = json.textToData("{\"id\": 9007199254740993, \"items\": [5000000000, -5000000000, 1]}")
-	integer id = boxed.id
+	integer id = boxed.id.asInteger() onError 0
 	print(id)
 	print(id == 9007199254740993)
 	print(json.dataToText(boxed))
