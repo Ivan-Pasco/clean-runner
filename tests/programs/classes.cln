@@ -1,0 +1,22 @@
+start:
+	Point p = Point(3, 4)
+	print(p.describe())
+	print(p)
+	list<Point> points = [p, (Point(1, 2))]
+	print(points.length())
+	string? missing = none
+	print(missing)
+
+class Point
+	public:
+		integer x
+		integer y
+
+	constructor(integer startX, integer startY)
+		x = startX
+		y = startY
+
+	functions:
+		public:
+			string describe()
+				return "Point(" + x.toString() + ", " + y.toString() + ")"

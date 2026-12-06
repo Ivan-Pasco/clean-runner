@@ -2,29 +2,23 @@
 //! compiler integration tests). It is NOT a web server.
 //!
 //! Host functions come from the shared `host-bridge` crate — the same
-//! implementations clean-server links — so the runner never drifts from the
-//! bridge ABI in `foundation/spec/platform/HOST_BRIDGE.md`. Server-only
-//! (Layer 3) functions such as request context and routing are not provided;
-//! modules that import them fail at instantiation with the missing name.
+//! implementations clean-server links (console, JSON, async tasks, ...) — so
+//! the runner never drifts from the bridge ABI in
+//! `foundation/spec/platform/HOST_BRIDGE.md`. Server-only (Layer 3) functions
+//! such as request context and routing are not provided; modules that import
+//! them fail at instantiation with the missing name.
+//!
+//! The runner is a console host: `input*` read lines from stdin, and the
+//! tasks `background` / `later` hand over run right after the entry point
+//! returns (HOST_BRIDGE.md § Async).
 
 use host_bridge::wasm_linker::{register_all_functions, WasmState};
+use host_bridge::{run_async_tasks, DbConfig};
 use std::fs;
 use wasmtime::{Engine, Linker, Module, Store};
 
-/// Entry points tried in order, matching clean-server's initialization.
+/// Entry points tried in order; the first one of type `() -> ()` runs.
 const ENTRY_POINTS: [&str; 4] = ["start", "_start", "main", "_main"];
-
-/// Functions the function registry requires on every host (`hosts = ["all"]`)
-/// that `host-bridge` does not provide because they are not Layer 2.
-fn register_runner_functions(
-    linker: &mut Linker<WasmState>,
-) -> Result<(), Box<dyn std::error::Error>> {
-    // _server_sleep(ms: i64) -> void — suspend execution for N milliseconds.
-    linker.func_wrap("env", "_server_sleep", |ms: i64| {
-        std::thread::sleep(std::time::Duration::from_millis(ms.max(0) as u64));
-    })?;
-    Ok(())
-}
 
 /// Load and execute a compiled Clean Language WebAssembly module.
 pub fn run(wasm_path: &str) -> Result<(), Box<dyn std::error::Error>> {
@@ -43,9 +37,11 @@ pub fn run(wasm_path: &str) -> Result<(), Box<dyn std::error::Error>> {
     let mut linker: Linker<WasmState> = Linker::new(&engine);
     register_all_functions(&mut linker)
         .map_err(|e| format!("Failed to register host bridge functions: {e}"))?;
-    register_runner_functions(&mut linker)?;
 
-    let mut store = Store::new(&engine, WasmState::new());
+    let mut state = WasmState::new();
+    state.stdin_input = true;
+    configure_database(&runtime, &state)?;
+    let mut store = Store::new(&engine, state);
     let instance = linker.instantiate(&mut store, &module)?;
 
     // The compiler exports __heap_ptr as the first free byte after its data
@@ -57,13 +53,20 @@ pub fn run(wasm_path: &str) -> Result<(), Box<dyn std::error::Error>> {
         store.data_mut().memory.set_offset(heap_ptr as usize);
     }
 
+    // The first entry point that takes and returns nothing: a module may
+    // export `start` returning a value next to a `_start` wrapper.
     let entry = ENTRY_POINTS
         .iter()
-        .find_map(|name| instance.get_func(&mut store, name));
+        .find_map(|name| instance.get_typed_func::<(), ()>(&mut store, name).ok());
 
     match entry {
         Some(func) => {
-            func.call(&mut store, &[], &mut [])?;
+            func.call(&mut store, ()).map_err(describe_trap)?;
+            // Queued tasks run in order once the entry point has returned; a
+            // failed task is reported and does not stop the others.
+            for failure in run_async_tasks(&mut store, &instance) {
+                eprintln!("Error: {}", failure);
+            }
             Ok(())
         }
         None => {
@@ -80,5 +83,43 @@ pub fn run(wasm_path: &str) -> Result<(), Box<dyn std::error::Error>> {
             )
             .into())
         }
+    }
+}
+
+/// Connect the database bridge to `DATABASE_URL` when it is set, with the
+/// pool settings clean-server uses, so `db.*` programs run as they do there.
+fn configure_database(
+    runtime: &tokio::runtime::Runtime,
+    state: &WasmState,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let Ok(database_url) = std::env::var("DATABASE_URL") else {
+        return Ok(());
+    };
+    if database_url.is_empty() {
+        return Ok(());
+    }
+    let config = DbConfig {
+        database_url,
+        max_connections: 10,
+        min_connections: 2,
+        connection_timeout: 10000,
+        query_timeout: 30000,
+    };
+    runtime
+        .block_on(async { state.db_bridge.write().await.configure(config).await })
+        .map_err(|e| format!("DATABASE_URL: {e}"))?;
+    Ok(())
+}
+
+/// The message of a trap with its cause first: a host function that halts
+/// the program (such as `input` at end of input) puts the reason in the
+/// root cause, under wasmtime's backtrace context.
+fn describe_trap(error: wasmtime::Error) -> String {
+    let cause = error.root_cause().to_string();
+    let context = error.to_string();
+    if cause == context {
+        context
+    } else {
+        format!("{cause}\n{context}")
     }
 }

@@ -1,0 +1,10 @@
+start:
+	list<integer> numbers = [1, 2, 3]
+	print(numbers)
+	list<string> names = ["a", "b"]
+	print(names)
+	pairs<string, integer> ages = {ann: 30, bob: 41}
+	print(ages)
+	pairs<string, any> obj = {name: "x", score: 2.5, ok: true}
+	print(obj)
+	print(json.encode(obj))

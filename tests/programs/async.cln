@@ -1,0 +1,14 @@
+start:
+	background logAction("login")
+	later data = start fetchData("url")
+	print("working")
+	print(data)
+	print("end")
+
+functions:
+	void logAction(string a)
+		print("log " + a)
+
+	string fetchData(string u)
+		print("fetching " + u)
+		return "payload"

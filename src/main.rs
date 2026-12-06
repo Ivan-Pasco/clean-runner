@@ -22,10 +22,12 @@ fn main() {
 
     let wasm_path = &args[1];
 
-    match runner::run(wasm_path) {
-        Ok(()) => {
-            process::exit(0);
-        }
+    let result = runner::run(wasm_path);
+    // A program's last `print(value) +` has no newline; write it out before
+    // the process exits.
+    let _ = std::io::Write::flush(&mut std::io::stdout());
+    match result {
+        Ok(()) => process::exit(0),
         Err(e) => {
             eprintln!("Error: {}", e);
             process::exit(1);
