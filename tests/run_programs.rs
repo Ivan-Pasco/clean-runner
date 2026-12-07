@@ -1,6 +1,6 @@
 //! End-to-end runs of compiled Clean programs through the clean-runner
 //! binary. Each `tests/programs/<name>.wasm` is compiled from the `.cln`
-//! next to it (`cln compile <name>.cln -o <name>.wasm`, compiler 0.33.212);
+//! next to it (`cln compile <name>.cln -o <name>.wasm`, compiler 0.33.213);
 //! the expected output is what clean-server prints for the same program.
 
 use std::io::Write;
