@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0.0",
+  "compiler_version": "0.33.210",
+  "contract_version": "1.0.0",
+  "runtime_abi_version": "1.0.0",
+  "artifacts": [
+    {
+      "name": "layer2.wasm",
+      "path_relative": "layer2.wasm",
+      "purpose": "main_module",
+      "public": false,
+      "content_type": "application/wasm",
+      "size_bytes": 10831,
+      "sha256": "e5c7c18435ffffa1783e77dd711cd1ca339d9c08172d3f54564db1cde1093726",
+      "source_plugin": null
+    }
+  ],
+  "callbacks": [],
+  "build_state": {}
+}

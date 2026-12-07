@@ -7,4 +7,4 @@ start:
 	print(ages)
 	pairs<string, any> obj = {name: "x", score: 2.5, ok: true}
 	print(obj)
-	print(json.encode(obj))
+	print(json.dataToText(obj))
