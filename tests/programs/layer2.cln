@@ -35,7 +35,7 @@ start:
 	string body = http.get("http://127.0.0.1:1/") onError "no response"
 	print(body)
 	print(http.encodeUrl("a b"))
-	string posted = http.postJson("http://127.0.0.1:1/", "{}") onError "post failed"
+	string posted = http.postJson("http://127.0.0.1:1/", "\{\}") onError "post failed"
 	print(posted)
 	string rows = db.query("SELECT 1", "[]") onError "no database"
 	print(rows.length() >= 0)
