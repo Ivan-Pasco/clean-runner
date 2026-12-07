@@ -60,7 +60,9 @@ fn layer2_sample_imports_every_category() {
         "_json_decode_v2",
         "file_write",
         "http_get",
-        "http_post_json",
+        // Updated: convergence decision STD-28 (`http.postJson` was removed;
+        // `http.post(url, body, headers)` imports `http_post_with_headers`).
+        "http_post_with_headers",
         "_crypto_hash_sha256",
         "_jwt_sign",
         "_env_get",

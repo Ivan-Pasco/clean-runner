@@ -35,12 +35,12 @@ start:
 	string body = http.get("http://127.0.0.1:1/") onError "no response"
 	print(body)
 	print(http.encodeUrl("a b"))
-	string posted = http.postJson("http://127.0.0.1:1/", "\{\}") onError "post failed"
+	string posted = http.post("http://127.0.0.1:1/", "\{\}", {"Content-Type": "application/json"}) onError "post failed"
 	print(posted)
 	string rows = db.query("SELECT 1", "[]") onError "no database"
 	print(rows.length() >= 0)
 	background note("bg")
-	later value = start compute(2)
+	later integer value = start compute(2)
 	print(value)
 	print("done")
 

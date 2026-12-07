@@ -1,6 +1,6 @@
 start:
 	background logAction("login")
-	later data = start fetchData("url")
+	later string data = start fetchData("url")
 	print("working")
 	print(data)
 	print("end")

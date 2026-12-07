@@ -34,7 +34,7 @@ start:
 	print(big)
 	print(big[3] == max)
 	print(big.length())
-	pairs<string, integer> counts = {"a": 3000000000}
+	pairs<string, integer> counts = {a: 3000000000}
 	counts["b"] = min
 	print(counts["a"] + 1)
 	print(counts["b"] == min)
