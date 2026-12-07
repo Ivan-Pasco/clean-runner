@@ -40,6 +40,8 @@ pub fn run(wasm_path: &str) -> Result<(), Box<dyn std::error::Error>> {
     state.stdin_input = true;
     configure_database(&runtime, &state)?;
     let mut store = Store::new(&engine, state);
+    // A host function whose allocation fails traps (clean-server-old #40).
+    host_bridge::install_alloc_trap_hook(&mut store);
     let instance = linker.instantiate(&mut store, &module)?;
 
     // The compiler exports __heap_ptr as the first free byte after its data
