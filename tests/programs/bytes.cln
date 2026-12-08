@@ -1,0 +1,13 @@
+start:
+	bytes data = bytes.fromList([72, 105, 0, 255])
+	print(data.length())
+	print(data[3])
+	string head = data.slice(0, 2).toText() onError "?"
+	print(head)
+	any boxed = data
+	print(boxed.typeName())
+	list<any> wrapped = [boxed]
+	string encoded = json.dataToText(wrapped) onError "no json"
+	print(encoded)
+	string text = data.toText() onError "not utf-8"
+	print(text)
