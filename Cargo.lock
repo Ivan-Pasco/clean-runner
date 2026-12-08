@@ -322,7 +322,7 @@ dependencies = [
 
 [[package]]
 name = "clean-runner"
-version = "0.2.9"
+version = "0.2.10"
 dependencies = [
  "host-bridge",
  "tokio",
@@ -1000,7 +1000,7 @@ dependencies = [
 [[package]]
 name = "host-bridge"
 version = "1.0.0"
-source = "git+https://github.com/Ivan-Pasco/clean-server-old.git?rev=df8aa2d802fea5d28a29ff65ed6e69effb878d36#df8aa2d802fea5d28a29ff65ed6e69effb878d36"
+source = "git+https://github.com/Ivan-Pasco/clean-server-old.git?rev=de266ee5c900ef09a94368ed582cfc6f729d8430#de266ee5c900ef09a94368ed582cfc6f729d8430"
 dependencies = [
  "aes-gcm",
  "anyhow",
