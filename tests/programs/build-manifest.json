@@ -1,17 +1,17 @@
 {
   "schema_version": "1.0.0",
-  "compiler_version": "0.33.234",
+  "compiler_version": "0.33.236",
   "contract_version": "1.0.0",
   "runtime_abi_version": "1.0.0",
   "artifacts": [
     {
-      "name": "http_failure.wasm",
-      "path_relative": "http_failure.wasm",
+      "name": "layer2.wasm",
+      "path_relative": "layer2.wasm",
       "purpose": "main_module",
       "public": false,
       "content_type": "application/wasm",
-      "size_bytes": 3650,
-      "sha256": "7a8c7cb61c14a168c90eef187fbf7bacf8c108327bcef804989c4c3e3331dba8",
+      "size_bytes": 15268,
+      "sha256": "4b26f6bf68280d98537fbc0a8a4651e774d46b5db4731143a94c6887f810ad90",
       "source_plugin": null
     }
   ],

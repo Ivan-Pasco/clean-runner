@@ -44,9 +44,9 @@ start:
 	integer:8 byte = 100
 	integer sum = byte + small
 	print(sum)
-	integer:16 narrowed = sum - 2000000000 onError -1
+	integer:16 narrowed = (sum - 2000000000).toInteger() onError -1
 	print(narrowed)
-	integer:16 tooBig = sum onError -2
+	integer:16 tooBig = sum.toInteger() onError -2
 	print(tooBig)
 	print(math.abs(min + 1))
 	print(math.max(p40, ms))

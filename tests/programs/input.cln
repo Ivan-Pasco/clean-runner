@@ -1,5 +1,5 @@
 start:
-	string name = input("Name? ")
+	string name = input.text("Name? ")
 	print("Hello " + name)
 	integer n = input.integer("Age? ")
 	print(n + 1)

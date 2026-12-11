@@ -1,5 +1,7 @@
+libraries: auth
+
 start:
-	string name = input("Name? ")
+	string name = input.text("Name? ")
 	print("console " + name)
 	integer age = input.integer("Age? ")
 	print(age + 1)
@@ -26,15 +28,15 @@ start:
 	file.delete(path)
 	print(crypto.sha256("abc").length())
 	print(crypto.randomHex(4).length())
-	string hash = crypto.hashPassword("pw")
-	print(crypto.verifyPassword("pw", hash))
-	string token = jwt.sign("{\"sub\":\"1\"}", "secret", "HS256")
+	string hash = auth.hashPassword("pw")
+	print(auth.verifyPassword("pw", hash))
+	string token = crypto.hmac("{\"sub\":\"1\"}", "secret", "sha256")
 	print(token.length() > 0)
 	print(env.get("CLEAN_RUNNER_UNSET_VAR") == "")
 	print(time.now() > 0)
 	string body = http.get("http://127.0.0.1:1/") onError "no response"
 	print(body)
-	print(http.encodeUrl("a b"))
+	print("a b".encodeUrl())
 	string posted = http.post("http://127.0.0.1:1/", "\{\}", {"Content-Type": "application/json"}) onError "post failed"
 	print(posted)
 	string rows = db.query("SELECT 1", "[]") onError "no database"

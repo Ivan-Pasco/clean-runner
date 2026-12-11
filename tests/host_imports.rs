@@ -64,7 +64,11 @@ fn layer2_sample_imports_every_category() {
         // `http.post(url, body, headers)` imports `http_post_with_headers`).
         "http_post_with_headers",
         "_crypto_hash_sha256",
-        "_jwt_sign",
+        // Updated: `jwt.sign` is no longer a built-in (removed in compiler
+        // 0.30.296, FUNC001 names `auth.jwt.issue`), and frame.auth declares
+        // `_jwt_sign` for the server host only, so a CLI program cannot
+        // import it; layer2.cln signs with `crypto.hmac` instead.
+        "_crypto_hmac",
         "_env_get",
         "_time_now",
         "_db_query",
