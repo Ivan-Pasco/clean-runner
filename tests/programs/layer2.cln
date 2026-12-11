@@ -1,4 +1,4 @@
-libraries: auth
+libraries: auth, data
 
 start:
 	string name = input.text("Name? ")
@@ -39,8 +39,8 @@ start:
 	print("a b".encodeUrl())
 	string posted = http.post("http://127.0.0.1:1/", "\{\}", {"Content-Type": "application/json"}) onError "post failed"
 	print(posted)
-	string rows = db.query("SELECT 1", "[]") onError "no database"
-	print(rows.length() >= 0)
+	integer rowCount = countRows() onError -1
+	print(rowCount >= -1)
 	background note("bg")
 	later integer value = start compute(2)
 	print(value)
@@ -52,3 +52,8 @@ functions:
 
 	integer compute(integer n)
 		return n * 21
+
+	integer countRows()
+		list<pairs<string, any>> rows = db.query:
+			sql: "SELECT 1"
+		return rows.length()
