@@ -15,8 +15,12 @@ fn program(name: &str) -> PathBuf {
 }
 
 fn run(name: &str, stdin: &str) -> Output {
+    // Each program runs in a fresh folder: its `data` folder (decision 05)
+    // starts in the folder the runner is started in (decision 06).
+    let dir = tempfile::tempdir().expect("temp folder");
     let mut child = Command::new(env!("CARGO_BIN_EXE_clean-runner"))
         .arg(program(name))
+        .current_dir(dir.path())
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())

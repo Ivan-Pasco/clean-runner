@@ -20,7 +20,9 @@ start:
 	print(json.dataToText(nums))
 	any data = json.textToData("{\"a\":1}") onError none
 	print(json.dataToText(data))
-	string path = "/tmp/clean-runner-layer2.txt"
+	// Fixed: was "/tmp/clean-runner-layer2.txt"; decision 05 keeps file paths
+	// inside a named folder (`data` by default)
+	string path = "data/clean-runner-layer2.txt"
 	file.write(path, "hello")
 	file.append(path, " world")
 	print(file.read(path))

@@ -11,18 +11,35 @@
 //! The runner is a console host: `input*` read lines from stdin, and the
 //! tasks `background` / `later` hand over run right after the entry point
 //! returns (HOST_BRIDGE.md § Async).
+//!
+//! It is the host of command-line programs (decision 06): it passes the words
+//! after the program's name, runs the programs the module lists under
+//! `commands:`, ends with the exit code `process.exit` asks for, and keeps
+//! `file.*` inside the module's named folders, which start in the folder the
+//! runner was started in.
 
+use crate::command_line::{self, CommandLine, ExitRequest};
 use host_bridge::wasm_linker::{register_all_functions, WasmState};
-use host_bridge::{run_async_tasks, DbConfig};
+use host_bridge::{run_async_tasks, DbConfig, FolderTable};
 use std::fs;
+use std::sync::Arc;
 use wasmtime::{Engine, Linker, Module, Store};
 
 /// Entry points tried in order; the first one of type `() -> ()` runs.
 const ENTRY_POINTS: [&str; 4] = ["start", "_start", "main", "_main"];
 
-/// Load and execute a compiled Clean Language WebAssembly module.
-pub fn run(wasm_path: &str) -> Result<(), Box<dyn std::error::Error>> {
+/// Load and execute a compiled Clean Language WebAssembly module with the
+/// command words `args`. Returns the program's exit code: `0` when the entry
+/// point returns, the code given to `process.exit` otherwise.
+pub fn run(wasm_path: &str, args: Vec<String>) -> Result<i32, Box<dyn std::error::Error>> {
     let wasm_bytes = fs::read(wasm_path)?;
+    let (folders_section, commands_section) = command_line::read_sections(&wasm_bytes);
+    let folders = Arc::new(FolderTable::from_section(folders_section.as_deref()));
+    let command_line = Arc::new(CommandLine {
+        args,
+        commands: command_line::parse_commands(commands_section.as_deref()),
+        folders: folders.clone(),
+    });
 
     // Some bridge functions (database, crypto) bridge into async code through
     // the current tokio handle, so execution happens inside a runtime context.
@@ -34,10 +51,12 @@ pub fn run(wasm_path: &str) -> Result<(), Box<dyn std::error::Error>> {
     let engine = Engine::default();
     let module = Module::new(&engine, &wasm_bytes)?;
 
-    let linker = host_linker(&engine)?;
+    let mut linker = host_linker(&engine)?;
+    command_line::register(&mut linker, command_line)?;
 
     let mut state = WasmState::new();
     state.stdin_input = true;
+    state.folders = folders;
     configure_database(&runtime, &state)?;
     let mut store = Store::new(&engine, state);
     // A host function whose allocation fails traps (clean-server-old #40).
@@ -61,13 +80,20 @@ pub fn run(wasm_path: &str) -> Result<(), Box<dyn std::error::Error>> {
 
     match entry {
         Some(func) => {
-            func.call(&mut store, ()).map_err(describe_trap)?;
+            if let Err(trap) = func.call(&mut store, ()) {
+                // `process.exit(code)` ends the program at once: queued tasks
+                // do not run.
+                return match trap.downcast_ref::<ExitRequest>() {
+                    Some(ExitRequest(code)) => Ok(*code),
+                    None => Err(describe_trap(trap).into()),
+                };
+            }
             // Queued tasks run in order once the entry point has returned; a
             // failed task is reported and does not stop the others.
             for failure in run_async_tasks(&mut store, &instance) {
                 eprintln!("Error: {}", failure);
             }
-            Ok(())
+            Ok(0)
         }
         None => {
             let available: Vec<String> = instance
@@ -86,12 +112,20 @@ pub fn run(wasm_path: &str) -> Result<(), Box<dyn std::error::Error>> {
     }
 }
 
-/// The linker holding every host function the runner provides: all of
-/// host-bridge's portable (Layer 2) functions.
+/// The linker holding host-bridge's portable (Layer 2) functions. `run`
+/// adds the command-line functions of decision 06 on top.
 pub fn host_linker(engine: &Engine) -> Result<Linker<WasmState>, Box<dyn std::error::Error>> {
     let mut linker: Linker<WasmState> = Linker::new(engine);
     register_all_functions(&mut linker)
         .map_err(|e| format!("Failed to register host bridge functions: {e}"))?;
+    Ok(linker)
+}
+
+/// Every host function the runner provides: host-bridge's and the
+/// command-line functions.
+fn full_linker(engine: &Engine) -> Result<Linker<WasmState>, Box<dyn std::error::Error>> {
+    let mut linker = host_linker(engine)?;
+    command_line::register(&mut linker, Arc::new(CommandLine::default()))?;
     Ok(linker)
 }
 
@@ -100,7 +134,7 @@ pub fn host_linker(engine: &Engine) -> Result<Linker<WasmState>, Box<dyn std::er
 pub fn missing_imports(wasm_bytes: &[u8]) -> Result<Vec<String>, Box<dyn std::error::Error>> {
     let engine = Engine::default();
     let module = Module::new(&engine, wasm_bytes)?;
-    let linker = host_linker(&engine)?;
+    let linker = full_linker(&engine)?;
     let mut store = Store::new(&engine, WasmState::new());
     Ok(module
         .imports()

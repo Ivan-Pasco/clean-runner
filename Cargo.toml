@@ -1,6 +1,6 @@
 [package]
 name = "clean-runner"
-version = "0.2.15"
+version = "0.2.16"
 edition = "2021"
 description = "Standalone WebAssembly runner for Clean Language programs"
 license = "MIT"
@@ -12,4 +12,10 @@ path = "src/main.rs"
 [dependencies]
 wasmtime = "26.0"
 tokio = { version = "1.35", features = ["rt-multi-thread"] }
-host-bridge = { git = "https://github.com/Ivan-Pasco/clean-server-old.git", rev = "8edaf9f5f4135868fc3fe562940b6992404ea829" }
+host-bridge = { git = "https://github.com/Ivan-Pasco/clean-server-old.git", rev = "17deb0b075fb84807d27a7638f825c8116119406" }
+serde_json = "1.0"
+wasmparser = "0.218"
+
+[dev-dependencies]
+wat = "1"
+tempfile = "3"
